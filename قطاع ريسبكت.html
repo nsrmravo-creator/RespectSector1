@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قطاع ريسبكت | Respect Sector</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-panel: #141414;
+            --burgundy: #800020;
+            --burgundy-light: #a31432;
+            --burgundy-glow: rgba(128, 0, 32, 0.4);
+            --text-main: #ffffff;
+            --text-muted: #b3b3b3;
+            --border-color: #330010;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* رأس الصفحة */
+        header {
+            background-color: var(--bg-panel);
+            border-bottom: 2px solid var(--burgundy);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px var(--burgundy-glow);
+        }
+
+        header h1 {
+            color: var(--burgundy-light);
+            font-size: 24px;
+            text-shadow: 0 0 10px var(--burgundy-glow);
+            letter-spacing: 1px;
+        }
+
+        .header-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: var(--burgundy);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--burgundy-light);
+            box-shadow: 0 0 10px var(--burgundy-light);
+        }
+
+        /* تخطيط التطبيق */
+        .main-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 70px);
+        }
+
+        sidebar {
+            width: 280px;
+            background-color: var(--bg-panel);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+
+        .sidebar-section h3 {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            border-bottom: 1px solid #222;
+            padding-bottom: 5px;
+        }
+
+        .ticket-list, .rooms-list {
+            list-style: none;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .ticket-item {
+            background: #1a1a1a;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            border-right: 3px solid var(--burgundy);
+            transition: 0.2s;
+        }
+
+        .ticket-item:hover {
+            background: #250009;
+        }
+
+        /* منطقة الدردشة الرئيسية */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at center, #120005 0%, #0a0a0a 100%);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            background: rgba(20, 20, 20, 0.9);
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 8px;
+            max-width: 70%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .message .user {
+            font-weight: bold;
+            color: var(--burgundy-light);
+            font-size: 13px;
+            margin-bottom: 3px;
+            display: block;
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            background-color: var(--bg-panel);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid var(--border-color);
+            padding: 12px 15px;
+            border-radius: 6px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .chat-input-area input:focus {
+            border-color: var(--burgundy);
+        }
+
+        /* النوافذ المنبثقة */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--bg-panel);
+            border: 2px solid var(--burgundy);
+            padding: 30px;
+            border-radius: 12px;
+            width: 420px;
+            box-shadow: 0 0 30px var(--burgundy-glow);
+            position: relative;
+        }
+
+        .modal-content h2 {
+            color: var(--burgundy-light);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            background: #1a1a1a;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            color: white;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- نافذة تسجيل الدخول بروبلوكس -->
+    <div class="modal" id="robloxLoginModal" style="display: flex;">
+        <div class="modal-content">
+            <h2>⚔️ قطاع ريسبكت</h2>
+            <div class="form-group">
+                <label>أدخل اسم المستخدم في روبلوكس (Roblox Username):</label>
+                <input type="text" id="robloxUserInput" placeholder="مثال: RobloxPlayer123">
+            </div>
+            <button class="btn" style="width: 100%;" onclick="joinSite()">دخول القطاع</button>
+        </div>
+    </div>
+
+    <!-- رأس الصفحة -->
+    <header>
+        <h1>⚔️ قطاع ريسبكت (Respect Sector)</h1>
+        <div class="header-btns" id="headerBtnsContainer">
+            <button class="btn" onclick="openModal('ticketModal')">🎟️ فتح تكت</button>
+        </div>
+    </header>
+
+    <!-- الهيكل الرئيسي -->
+    <div class="main-container">
+        <!-- الشريط الجانبي -->
+        <sidebar>
+            <div class="sidebar-section">
+                <h3>التكتات الخاصة بك / الإدارة</h3>
+                <ul class="ticket-list" id="ticketList"></ul>
+            </div>
+            <div class="sidebar-section">
+                <h3>الأعضاء المتواجدون</h3>
+                <ul class="rooms-list" id="onlineUsersList">
+                    <li class="ticket-item" style="border-right-color: #00ff66;">🟢 أنت</li>
+                </ul>
+            </div>
+        </sidebar>
+
+        <!-- منطقة الدردشة -->
+        <div class="chat-area">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message">
+                    <span class="user">نظام قطاع ريسبكت</span>
+                    أهلاً بك في قطاع ريسبكت. تحدث بحرية مع أصحابك والأعضاء المتواجدون.
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="messageInput" placeholder="اكتب رسالتك هنا..." onkeypress="checkSend(event)">
+                <button class="btn" onclick="sendMessage()">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة فتح تكت -->
+    <div class="modal" id="ticketModal">
+        <div class="modal-content">
+            <h2>فتح تكت دعم</h2>
+            <div class="form-group">
+                <label>موضوع التكت:</label>
+                <input type="text" id="ticketSubject" placeholder="مشكلة أو استفسار...">
+            </div>
+            <button class="btn" style="width: 100%;" onclick="createTicket()">إنشاء التكت</button>
+            <button class="btn" style="width: 100%; background: #333; margin-top: 10px;" onclick="closeModal('ticketModal')">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- لوحة تحكم الإدارة (الميوت فقط) -->
+    <div class="modal" id="adminPanelModal">
+        <div class="modal-content" style="width: 480px; border-color: #b8860b;">
+            <h2 style="color: #b8860b;">🛡️ لوحة تحكم الإدارة (الميوت)</h2>
+            <div class="form-group">
+                <label>يوزر العضو المراد عمل ميوت له:</label>
+                <input type="text" id="adminMuteUser" placeholder="اكتب اسم يوزر روبلوكس...">
+            </div>
+            <div class="form-group">
+                <label>مدة الميوت (مثال: 10 دقائق، ساعة، يوم):</label>
+                <input type="text" id="adminMuteDuration" placeholder="أدخل المدة...">
+            </div>
+            <button class="btn" style="width: 100%; background: #b8860b; color: black; font-weight: bold;" onclick="executeMute()">🔇 تنفيذ الميوت</button>
+            <button class="btn" style="width: 100%; background: #333; margin-top: 15px;" onclick="closeModal('adminPanelModal')">إغلاق اللوحة</button>
+        </div>
+    </div>
+
+    <!-- لوحة المالك الملكية -->
+    <div class="modal" id="ownerPanelModal">
+        <div class="modal-content" style="width: 480px; border-color: gold; box-shadow: 0 0 40px rgba(255, 215, 0, 0.4);">
+            <h2 style="color: gold;">👑 لوحة المالك المطلق (Nsar)</h2>
+            <div class="form-group">
+                <label>يوزر العضو المراد عقابه:</label>
+                <input type="text" id="ownerPunishUser" placeholder="اكتب اسم يوزر روبلوكس...">
+            </div>
+            <div class="form-group">
+                <label>مدة العقوبة (مثال: 10 دقائق، 24 ساعة، دائم):</label>
+                <input type="text" id="ownerPunishDuration" placeholder="أدخل المدة...">
+            </div>
+            <div class="admin-controls" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 15px;">
+                <button class="btn" style="background: #b8860b;" onclick="ownerAction('ميوت')">🔇 ميوت</button>
+                <button class="btn" style="background: #8b0000;" onclick="ownerAction('باند')">⛔ باند</button>
+                <button class="btn" style="background: #cd5c5c;" onclick="ownerAction('طرد (كيك)')">👢 كيك</button>
+            </div>
+            <button class="btn" style="width: 100%; background: #333; margin-top: 15px;" onclick="closeModal('ownerPanelModal')">إغلاق اللوحة</button>
+        </div>
+    </div>
+
+    <!-- نافذة محادثة التكت الخاصة -->
+    <div class="modal" id="ticketChatModal">
+        <div class="modal-content" style="width: 550px; height: 400px; display: flex; flex-direction: column;">
+            <h2 id="ticketChatTitle">محادثة التكت</h2>
+            <div id="ticketMessages" style="flex: 1; background: #111; padding: 10px; border-radius: 5px; overflow-y: auto; margin-bottom: 10px; border: 1px solid var(--border-color);"></div>
+            <div style="display: flex; gap: 5px;">
+                <input type="text" id="ticketMsgInput" placeholder="اكتب ردك في التكت..." style="flex: 1; background: #1a1a1a; border: 1px solid var(--border-color); padding: 8px; color: white; border-radius: 4px;">
+                <button class="btn" onclick="sendTicketMessage()">إرسال</button>
+            </div>
+            <button class="btn" style="background: #333; margin-top: 10px;" onclick="closeModal('ticketChatModal')">الخروج</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = "";
+        let isAdminLoggedIn = false;
+        let isOwnerLoggedIn = false;
+        let activeTickets = [];
+
+        function joinSite() {
+            const val = document.getElementById('robloxUserInput').value.trim();
+            if (!val) return alert('الرجاء إدخال اسم المستخدم في روبلوكس!');
+            currentUser = val;
+
+            document.getElementById('onlineUsersList').innerHTML = `<li class="ticket-item" style="border-right-color: #00ff66;">🟢 ${currentUser} (أنت)</li>`;
+            closeModal('robloxLoginModal');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            // فتح لوحة الأونر بكلمة nasr
+            if (text.toLowerCase() === 'nasr') {
+                isOwnerLoggedIn = true;
+                activateOwnerButtonInHeader();
+                openModal('ownerPanelModal');
+                input.value = '';
+                return;
+            }
+
+            // فتح لوحة الإدارة (الميوت) بكلمة admin
+            if (text.toLowerCase() === 'admin') {
+                isAdminLoggedIn = true;
+                activateAdminButtonInHeader();
+                openModal('adminPanelModal');
+                input.value = '';
+                renderTickets();
+                return;
+            }
+
+            const messagesDiv = document.getElementById('chatMessages');
+            const msgBox = document.createElement('div');
+            msgBox.className = 'message';
+            msgBox.innerHTML = `<span class="user">${currentUser}</span>${escapeHtml(text)}`;
+            messagesDiv.appendChild(msgBox);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            input.value = '';
+        }
+
+        function checkSend(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        // إضافة زر الأونر في أعلى الصفحة للأبد
+        function activateOwnerButtonInHeader() {
+            const headerBtns = document.getElementById('headerBtnsContainer');
+            if (!document.getElementById('ownerHeaderBtn')) {
+                const ownerBtn = document.createElement('button');
+                ownerBtn.id = 'ownerHeaderBtn';
+                ownerBtn.className = 'btn';
+                ownerBtn.style.background = 'gold';
+                ownerBtn.style.color = 'black';
+                ownerBtn.innerHTML = '👑 لوحة الأونر';
+                ownerBtn.onclick = () => openModal('ownerPanelModal');
+                headerBtns.prepend(ownerBtn);
+            }
+        }
+
+        // إضافة زر الإدارة في أعلى الصفحة للأبد
+        function activateAdminButtonInHeader() {
+            const headerBtns = document.getElementById('headerBtnsContainer');
+            if (!document.getElementById('adminHeaderBtn')) {
+                const adminBtn = document.createElement('button');
+                adminBtn.id = 'adminHeaderBtn';
+                adminBtn.className = 'btn';
+                adminBtn.style.background = '#b8860b';
+                adminBtn.style.color = 'black';
+                adminBtn.innerHTML = '🛡️ لوحة الادمن';
+                adminBtn.onclick = () => openModal('adminPanelModal');
+                headerBtns.prepend(adminBtn);
+            }
+        }
+
+        function executeMute() {
+            const targetUser = document.getElementById('adminMuteUser').value.trim();
+            const duration = document.getElementById('adminMuteDuration').value.trim();
+            
+            if (!targetUser || !duration) {
+                return alert('الرجاء إدخال يوزر العضو ومدة الميوت بدقة!');
+            }
+
+            alert(`[إدارة] تم إعطاء ميوت بنجاح!\n- العضو: ${targetUser}\n- المدة: ${duration}`);
+            document.getElementById('adminMuteUser').value = '';
+            document.getElementById('adminMuteDuration').value = '';
+        }
+
+        function ownerAction(actionType) {
+            const targetUser = document.getElementById('ownerPunishUser').value.trim();
+            const duration = document.getElementById('ownerPunishDuration').value.trim();
+            
+            if (!targetUser || !duration) {
+                return alert('الرجاء إدخال يوزر العضو ومدة العقوبة بدقة يا سيدي نصر!');
+            }
+
+            alert(`[أونر 👑] تم تنفيذ العقوبة الملكية بنجاح!\n- العضو: ${targetUser}\n- العقوبة: ${actionType}\n- المدة: ${duration}`);
+            document.getElementById('ownerPunishUser').value = '';
+            document.getElementById('ownerPunishDuration').value = '';
+        }
+
+        function createTicket() {
+            const subject = document.getElementById('ticketSubject').value.trim();
+            if (!subject) return alert('الرجاء كتابة موضوع التكت');
+
+            const newTicket = {
+                id: Date.now(),
+                owner: currentUser,
+                subject: subject,
+                messages: [{ sender: 'نظام', text: `تم فتح التكت بواسطة ${currentUser}. بانتظار رد الإدارة أو الأونر.` }]
+            };
+
+            activeTickets.push(newTicket);
+            renderTickets();
+            closeModal('ticketModal');
+            document.getElementById('ticketSubject').value = '';
+            alert('تم فتح التكت بنجاح!');
+        }
+
+        function renderTickets() {
+            const list = document.getElementById('ticketList');
+            list.innerHTML = '';
+
+            activeTickets.forEach(ticket => {
+                if (isAdminLoggedIn || isOwnerLoggedIn || ticket.owner === currentUser) {
+                    const li = document.createElement('li');
+                    li.className = 'ticket-item';
+                    li.innerHTML = `تكت: ${ticket.subject} (${ticket.owner})`;
+                    li.onclick = () => openTicketChatModal(ticket.id);
+                    list.appendChild(li);
+                }
+            });
+        }
+
+        let currentActiveTicketId = null;
+        function openTicketChatModal(ticketId) {
+            currentActiveTicketId = ticketId;
+            const ticket = activeTickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            document.getElementById('ticketChatTitle').innerText = `تكت: ${ticket.subject} (صاحب التكت: ${ticket.owner})`;
+            updateTicketMessagesUI(ticket);
+            openModal('ticketChatModal');
+        }
+
+        function updateTicketMessagesUI(ticket) {
+            const box = document.getElementById('ticketMessages');
+            box.innerHTML = '';
+            ticket.messages.forEach(m => {
+                box.innerHTML += `<div style="margin-bottom: 8px;"><b style="color: var(--burgundy-light);">${m.sender}:</b> ${escapeHtml(m.text)}</div>`;
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendTicketMessage() {
+            const input = document.getElementById('ticketMsgInput');
+            const text = input.value.trim();
+            if (!text || !currentActiveTicketId) return;
+
+            const ticket = activeTickets.find(t => t.id === currentActiveTicketId);
+            if (ticket) {
+                ticket.messages.push({ sender: currentUser, text: text });
+                updateTicketMessagesUI(ticket);
+                input.value = '';
+            }
+        }
+
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+            if (id === 'ticketChatModal' || id === 'ticketModal') {
+                renderTickets();
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>
